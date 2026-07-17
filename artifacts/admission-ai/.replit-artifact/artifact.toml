@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "AdmissionAI ERP"
+version = "1.0.0"
+id = "artifacts/admission-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24069
+
+[services.development]
+run = "pnpm --filter @workspace/admission-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/admission-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/admission-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24069"
+BASE_PATH = "/"

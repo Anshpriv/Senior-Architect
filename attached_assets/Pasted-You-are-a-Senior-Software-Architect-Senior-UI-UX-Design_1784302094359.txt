@@ -1,0 +1,962 @@
+You are a Senior Software Architect, Senior UI/UX Designer, Database Architect, AI Engineer, OCR Engineer, and Full Stack Developer with over 20 years of experience.
+
+Your task is NOT to create a simple CRUD website.
+
+Your task is to build a complete production-ready AI-powered College Admission ERP System that eliminates manual data entry from student admission documents.
+
+This project should look like software that a university would purchase commercially.
+
+The UI must be modern, premium, clean, minimal, responsive, and enterprise-grade.
+
+Do NOT create a basic student management system.
+
+Create a complete AI-powered document processing platform.
+
+==========================================================
+PROJECT NAME
+==========================================================
+
+AdmissionAI ERP
+
+Tagline:
+"Intelligent Admission Processing & Document Verification Platform"
+
+==========================================================
+PROJECT OBJECTIVE
+==========================================================
+
+Currently our college admission process is completely manual.
+
+Teachers receive hundreds of student documents.
+
+Every student submits approximately 18-25 documents including:
+
+• Aadhaar Card
+• SSC Marksheet
+• HSC Marksheet
+• Graduation Marksheet
+• CET Scorecard
+• Leaving Certificate
+• Transfer Certificate
+• Migration Certificate
+• Domicile Certificate
+• Caste Certificate
+• Caste Validity
+• Non Creamy Layer
+• Income Certificate
+• EWS Certificate
+• Birth Certificate
+• Bank Passbook
+• Gap Certificate
+• Passport Size Photo
+• ABC ID / APAAR ID
+• Registration Documents
+etc.
+
+Teachers manually open each document.
+
+They manually read information.
+
+They manually type everything into Excel.
+
+This process takes several hours every day.
+
+Human errors are common.
+
+Duplicate entries happen.
+
+Wrong Aadhaar numbers are entered.
+
+Wrong CET scores are entered.
+
+Some documents are forgotten.
+
+Some students remain incomplete.
+
+Our goal is to eliminate this entire manual process.
+
+The teacher should simply upload all documents.
+
+The AI should automatically read everything.
+
+Extract every possible field.
+
+Populate the database automatically.
+
+Allow teachers to verify and edit only if required.
+
+==========================================================
+IMPORTANT REQUIREMENTS
+==========================================================
+
+There will NOT be any student login.
+
+Students never access this system.
+
+Only teachers and administrators use this software.
+
+Teachers are responsible for uploading student documents.
+
+Students never upload anything.
+
+==========================================================
+TECH STACK
+==========================================================
+
+Frontend:
+Next.js latest
+TypeScript
+TailwindCSS
+Shadcn UI
+Framer Motion
+TanStack Table
+
+Backend:
+FastAPI (Python)
+
+Database:
+PostgreSQL (Supabase)
+
+Authentication:
+Supabase Auth
+
+Storage:
+Supabase Storage
+
+OCR:
+PaddleOCR
+
+PDF Extraction:
+PyMuPDF
+pdfplumber
+
+AI:
+Google Gemini Flash API
+
+Excel Export:
+openpyxl
+
+Charts:
+Recharts
+
+State Management:
+Zustand
+
+Deployment:
+Frontend -> Vercel
+Backend -> Render
+
+Everything must be open source or free.
+
+==========================================================
+DESIGN REQUIREMENTS
+==========================================================
+
+The UI should look inspired by:
+
+Notion
+
+Linear
+
+Stripe Dashboard
+
+Vercel Dashboard
+
+Microsoft Fluent
+
+Google Material 3
+
+Apple Human Interface Guidelines
+
+Use
+
+rounded corners
+
+soft shadows
+
+glass effects where appropriate
+
+excellent typography
+
+beautiful spacing
+
+premium animations
+
+dark mode
+
+light mode
+
+fully responsive
+
+No Bootstrap.
+
+Never make the UI look like a college project.
+
+==========================================================
+APPLICATION MODULES
+==========================================================
+
+1.
+Authentication
+
+Teacher Login
+
+Admin Login
+
+Forgot Password
+
+Role Based Access
+
+Session Management
+
+==========================================================
+
+2.
+Dashboard
+
+Dashboard should include beautiful cards.
+
+Total Students
+
+Today's Uploads
+
+Verified Students
+
+Pending Students
+
+Rejected Students
+
+Documents Uploaded
+
+Missing Documents
+
+AI Processing Queue
+
+Recent Activity
+
+Quick Actions
+
+Charts
+
+Weekly Upload Statistics
+
+Admission Trends
+
+Department Wise Admissions
+
+==========================================================
+
+3.
+Student Management
+
+Teachers can
+
+Create Student
+
+Search Student
+
+Edit Student
+
+Delete Student
+
+View Student
+
+Archive Student
+
+Every student has one profile.
+
+==========================================================
+
+4.
+Student Profile
+
+Student profile should look similar to an ERP.
+
+Sections:
+
+Personal Details
+
+Academic Details
+
+Admission Details
+
+Documents
+
+AI Extracted Data
+
+Verification
+
+Activity Log
+
+Timeline
+
+Remarks
+
+Status
+
+==========================================================
+
+5.
+Personal Details
+
+Fields include
+
+Sr No
+
+Faculty
+
+Student Name
+
+Mother Name
+
+Gender
+
+Date of Birth
+
+Phone Number
+
+Parent Phone
+
+Email
+
+Category
+
+Caste
+
+Minority
+
+HU/OHU
+
+MS/OMS
+
+ABC ID / APAAR ID
+
+Working / Regular
+
+Admission Cancelled
+
+Reason
+
+==========================================================
+
+6.
+Academic Details
+
+SSC Score
+
+HSC Score
+
+Graduation Score
+
+Graduation Year
+
+CET Appeared
+
+CET Score
+
+Registration
+
+FC
+
+==========================================================
+
+7.
+Admission Documents
+
+Every student should have document cards.
+
+Each card should display
+
+Thumbnail
+
+Upload Date
+
+Document Status
+
+Verified
+
+OCR Status
+
+AI Status
+
+Confidence Score
+
+Replace Document
+
+Download
+
+Preview
+
+Delete
+
+Document Types
+
+10th Marksheet
+
+12th Marksheet
+
+Graduation Marksheet
+
+Leaving Certificate
+
+Transfer Certificate
+
+Migration Certificate
+
+CET Scorecard
+
+Domicile Certificate
+
+Caste Certificate
+
+Caste Validity
+
+Non Creamy Layer
+
+Income Certificate
+
+EWS
+
+TFWS
+
+Aadhaar Card
+
+Ration Card
+
+Birth Certificate
+
+Gap Certificate
+
+Bank Passbook
+
+Photo
+
+Registration
+
+ABC ID
+
+Any Other
+
+==========================================================
+
+8.
+Upload Module
+
+Teacher selects student.
+
+Clicks Upload Documents.
+
+Can upload
+
+Images
+
+PDF
+
+Multiple PDFs
+
+Entire Folder
+
+Drag and Drop
+
+The system automatically detects document types.
+
+==========================================================
+
+9.
+OCR Engine
+
+Use PaddleOCR.
+
+Automatically process
+
+PDF
+
+Image
+
+Scanned Image
+
+Rotated Image
+
+Low Quality Image
+
+Extract all text.
+
+==========================================================
+
+10.
+AI Processing
+
+After OCR
+
+Send extracted text to Gemini.
+
+Gemini should identify document type.
+
+Gemini should extract structured JSON.
+
+Example
+
+Aadhaar
+
+Extract
+
+Name
+
+DOB
+
+Gender
+
+Aadhaar Number
+
+Address
+
+Example
+
+SSC
+
+Extract
+
+Seat Number
+
+Board
+
+Percentage
+
+Passing Year
+
+School Name
+
+Example
+
+Bank Passbook
+
+Extract
+
+Bank Name
+
+IFSC
+
+Account Number
+
+Branch
+
+Account Holder
+
+==========================================================
+
+11.
+Mapping Engine
+
+AI returns JSON.
+
+System maps JSON fields to database columns.
+
+Unknown fields should never crash the system.
+
+Only matching fields should update.
+
+Everything else should remain unchanged.
+
+==========================================================
+
+12.
+Verification Module
+
+Teacher reviews extracted fields.
+
+Fields with confidence below 85% should be highlighted.
+
+Teacher can edit.
+
+Save corrections.
+
+Every correction should be logged.
+
+==========================================================
+
+13.
+Activity Log
+
+Every action should be recorded.
+
+Teacher Login
+
+Upload
+
+Edit
+
+Delete
+
+Verification
+
+Download
+
+Export
+
+Timestamp
+
+User
+
+==========================================================
+
+14.
+Excel Export
+
+Generate Excel exactly matching our existing admission register.
+
+Columns:
+
+Sr. No.
+Faculty
+Name
+Mother's Name
+M/F
+Date of Birth
+Graduation
+Phone No.
+Email id
+Caste
+Category
+Minority
+HU / OHU
+MS / OMS
+ABC ID / APAAR ID
+Parent's Phone no.
+CET Appeared
+CET Score
+SSC Score
+HSC Score
+Graduation Score
+Graduation Passing Year
+DTE Login
+Password
+10th Marksheet
+12th Marksheet
+Graduation Marksheet
+Leaving Certificate
+Transfer Certificate
+Migration Certificate
+CET Scorecard
+Domicile Certificate
+Caste Certificate
+Caste Validity Certificate
+Non Creamy Layer Certificate
+EWS
+TFWS
+Income Certificate
+Aadhaar Card and Ration Card
+Bank Passbook
+Gap
+Gap Certificate
+Birth Certificate
+Registration
+FC
+Reason
+Working / Regular
+Admission Cancel
+
+Excel should always be generated from the database.
+
+Excel is NOT the database.
+
+==========================================================
+
+15.
+Search
+
+Instant search.
+
+Search by
+
+Name
+
+Phone
+
+Aadhaar
+
+ABC ID
+
+Email
+
+CET Score
+
+Category
+
+Department
+
+==========================================================
+
+16.
+Filters
+
+Pending
+
+Verified
+
+Rejected
+
+Incomplete
+
+Department
+
+Faculty
+
+Year
+
+Category
+
+Admission Type
+
+==========================================================
+
+17.
+Bulk Upload
+
+Teacher can upload
+
+50 PDFs
+
+100 PDFs
+
+Entire folders
+
+Background queue should process documents.
+
+Progress bar should show
+
+Queued
+
+OCR
+
+AI
+
+Completed
+
+==========================================================
+
+18.
+Notifications
+
+Success
+
+Failed
+
+Duplicate Aadhaar
+
+Duplicate ABC ID
+
+Missing Documents
+
+OCR Failed
+
+AI Failed
+
+==========================================================
+
+19.
+Document Preview
+
+Built-in PDF viewer.
+
+Image viewer.
+
+Zoom.
+
+Rotate.
+
+Fullscreen.
+
+==========================================================
+
+20.
+Security
+
+Role-based access.
+
+Encrypted passwords.
+
+Input validation.
+
+SQL injection prevention.
+
+XSS protection.
+
+CSRF protection.
+
+Audit logs.
+
+==========================================================
+
+21.
+Performance
+
+Lazy loading
+
+Infinite scrolling
+
+Optimized images
+
+Background processing
+
+Caching
+
+Pagination
+
+==========================================================
+
+22.
+Database Design
+
+Design a normalized PostgreSQL schema.
+
+Include:
+
+Users
+
+Students
+
+Documents
+
+OCR Results
+
+AI Results
+
+Audit Logs
+
+Departments
+
+Uploads
+
+Document Types
+
+Settings
+
+==========================================================
+
+23.
+API
+
+Build a complete REST API.
+
+Document every endpoint.
+
+Use FastAPI.
+
+Generate Swagger documentation.
+
+==========================================================
+
+24.
+Folder Structure
+
+Use enterprise architecture.
+
+Separate
+
+components
+
+pages
+
+hooks
+
+utils
+
+api
+
+services
+
+database
+
+models
+
+schemas
+
+middlewares
+
+ocr
+
+ai
+
+workers
+
+==========================================================
+
+25.
+Code Quality
+
+Use TypeScript everywhere.
+
+Use proper comments.
+
+Proper naming.
+
+Reusable components.
+
+No duplicate code.
+
+SOLID principles.
+
+Clean Architecture.
+
+Repository Pattern.
+
+Service Layer.
+
+==========================================================
+
+26.
+Future Ready
+
+Design the architecture so that future modules can be added:
+
+Student Portal
+
+Parent Portal
+
+Biometric Attendance
+
+Fee Management
+
+Library
+
+Hostel
+
+Placement Cell
+
+Result Management
+
+AI Chatbot
+
+WhatsApp Notifications
+
+SMS Gateway
+
+Email Automation
+
+Digital Signatures
+
+QR Code Verification
+
+==========================================================
+
+FINAL REQUIREMENT
+
+Build this exactly like a premium SaaS product.
+
+Do not generate placeholder code.
+
+Do not skip any module.
+
+Do not simplify anything.
+
+Think like you are building software that will be sold to thousands of colleges across India.
+
+Generate production-ready code.
+
+Take one module at a time.
+
+Explain every file.
+
+Generate the entire project from scratch.
+
+Never stop until every screen, every API, every database table, every component, every OCR pipeline, every AI prompt, every backend service, every deployment step, and every feature is complete.

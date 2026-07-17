@@ -1,0 +1,1 @@
+- [AdmissionAI ERP Architecture](admission-ai-erp.md) — auth, AI pipeline, enum typing gotcha, seed data, build notes for this project.

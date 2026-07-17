@@ -3,20 +3,42 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AdmissionAI ERP - AI-powered College Admission Document Processing Platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: dashboard
+    description: Dashboard statistics and analytics
+  - name: students
+    description: Student management
+  - name: documents
+    description: Document management
+  - name: uploads
+    description: File upload operations
+  - name: ai-processing
+    description: AI and OCR processing
+  - name: activity-logs
+    description: Audit and activity logging
+  - name: departments
+    description: Department management
+  - name: notifications
+    description: In-app notifications
+  - name: export
+    description: Data export operations
+  - name: search
+    description: Search functionality
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +46,926 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───────────────────────────────────────────────────────────────────
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current session
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  /auth/users:
+    get:
+      operationId: listUsers
+      tags: [auth]
+      summary: List all users (admin only)
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [auth]
+      summary: Create a new teacher/admin user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/users/{id}:
+    get:
+      operationId: getUser
+      tags: [auth]
+      summary: Get a user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [auth]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [auth]
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── DASHBOARD ──────────────────────────────────────────────────────────────
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get main dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/weekly-uploads:
+    get:
+      operationId: getWeeklyUploads
+      tags: [dashboard]
+      summary: Weekly upload statistics for charts
+      responses:
+        "200":
+          description: Weekly upload data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyUploadData"
+
+  /dashboard/department-admissions:
+    get:
+      operationId: getDepartmentAdmissions
+      tags: [dashboard]
+      summary: Admissions grouped by department
+      responses:
+        "200":
+          description: Department admission breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DepartmentAdmissionData"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getDashboardRecentActivity
+      tags: [dashboard]
+      summary: Recent activity for dashboard feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityLog"
+
+  /dashboard/admission-trends:
+    get:
+      operationId: getAdmissionTrends
+      tags: [dashboard]
+      summary: Admission trends over time
+      responses:
+        "200":
+          description: Admission trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdmissionTrendData"
+
+  # ─── DEPARTMENTS ─────────────────────────────────────────────────────────────
+
+  /departments:
+    get:
+      operationId: listDepartments
+      tags: [departments]
+      summary: List all departments
+      responses:
+        "200":
+          description: Departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+    post:
+      operationId: createDepartment
+      tags: [departments]
+      summary: Create a department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "201":
+          description: Created department
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+
+  /departments/{id}:
+    patch:
+      operationId: updateDepartment
+      tags: [departments]
+      summary: Update a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "200":
+          description: Updated department
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+    delete:
+      operationId: deleteDepartment
+      tags: [departments]
+      summary: Delete a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── STUDENTS ───────────────────────────────────────────────────────────────
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List students with filters and pagination
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, verified, rejected, incomplete, archived]
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: faculty
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated student list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentListResponse"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a new student record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Created student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student's full profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student information
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete a student record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /students/{id}/archive:
+    patch:
+      operationId: archiveStudent
+      tags: [students]
+      summary: Archive or unarchive a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArchiveInput"
+      responses:
+        "200":
+          description: Student archive status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}/status:
+    patch:
+      operationId: updateStudentStatus
+      tags: [students]
+      summary: Update student admission status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}/remarks:
+    post:
+      operationId: addStudentRemark
+      tags: [students]
+      summary: Add a remark to a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemarkInput"
+      responses:
+        "201":
+          description: Remark added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Remark"
+
+  /students/{id}/activity:
+    get:
+      operationId: getStudentActivity
+      tags: [students]
+      summary: Get activity log for a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student activity log
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityLog"
+
+  # ─── DOCUMENTS ──────────────────────────────────────────────────────────────
+
+  /students/{id}/documents:
+    get:
+      operationId: getStudentDocuments
+      tags: [documents]
+      summary: List all documents for a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+
+  /documents/{id}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Get a single document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+    delete:
+      operationId: deleteDocument
+      tags: [documents]
+      summary: Delete a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /documents/{id}/verify:
+    patch:
+      operationId: verifyDocument
+      tags: [documents]
+      summary: Mark a document as verified or rejected
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentVerifyInput"
+      responses:
+        "200":
+          description: Document verification updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /documents/{id}/ai-data:
+    get:
+      operationId: getDocumentAiData
+      tags: [documents]
+      summary: Get AI-extracted data for a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI extracted data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiExtractionResult"
+    patch:
+      operationId: updateDocumentAiData
+      tags: [documents]
+      summary: Correct and save AI-extracted data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiDataCorrectionInput"
+      responses:
+        "200":
+          description: AI data corrected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiExtractionResult"
+
+  /documents/{id}/reprocess:
+    post:
+      operationId: reprocessDocument
+      tags: [documents]
+      summary: Trigger re-OCR and re-AI processing for a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "202":
+          description: Reprocessing queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessingJob"
+
+  # ─── UPLOADS ────────────────────────────────────────────────────────────────
+
+  /uploads:
+    post:
+      operationId: uploadDocuments
+      tags: [uploads]
+      summary: Upload one or more documents for a student
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UploadInput"
+      responses:
+        "202":
+          description: Upload accepted, processing queued
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProcessingJob"
+
+  /uploads/queue:
+    get:
+      operationId: getProcessingQueue
+      tags: [uploads]
+      summary: Get the current AI processing queue
+      responses:
+        "200":
+          description: Processing queue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProcessingJob"
+
+  /uploads/queue/{jobId}:
+    get:
+      operationId: getProcessingJob
+      tags: [uploads]
+      summary: Get status of a specific processing job
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessingJob"
+
+  # ─── AI PROCESSING ──────────────────────────────────────────────────────────
+
+  /ai/process/{documentId}:
+    post:
+      operationId: triggerAiProcessing
+      tags: [ai-processing]
+      summary: Manually trigger AI extraction for a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "202":
+          description: Processing queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessingJob"
+
+  /ai/apply/{documentId}:
+    post:
+      operationId: applyAiDataToStudent
+      tags: [ai-processing]
+      summary: Apply AI-extracted fields to the student profile
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fields applied to student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /ai/queue/stats:
+    get:
+      operationId: getAiQueueStats
+      tags: [ai-processing]
+      summary: Get AI processing queue summary stats
+      responses:
+        "200":
+          description: Queue stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiQueueStats"
+
+  # ─── ACTIVITY LOGS ──────────────────────────────────────────────────────────
+
+  /activity-logs:
+    get:
+      operationId: listActivityLogs
+      tags: [activity-logs]
+      summary: List all activity logs (paginated)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: action
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Activity logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityLogListResponse"
+
+  # ─── NOTIFICATIONS ──────────────────────────────────────────────────────────
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: Get notifications for the current user
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All marked read
+
+  # ─── SEARCH ─────────────────────────────────────────────────────────────────
+
+  /search:
+    get:
+      operationId: globalSearch
+      tags: [search]
+      summary: Global search across students
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SearchResult"
+
+  # ─── EXPORT ─────────────────────────────────────────────────────────────────
+
+  /export/excel:
+    get:
+      operationId: exportExcel
+      tags: [export]
+      summary: Export admission register as Excel file
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Excel file download
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /export/missing-documents:
+    get:
+      operationId: exportMissingDocuments
+      tags: [export]
+      summary: Get list of students with missing documents
+      responses:
+        "200":
+          description: Missing documents report
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MissingDocumentReport"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +976,690 @@ components:
       required:
         - status
 
+    # ─── AUTH ──────────────────────────────────────────────────────────────────
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          description: User email address
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher]
+        departmentId:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: ["string", "null"]
+          format: date-time
+
+    UserInput:
+      type: object
+      required: [email, name, role, password]
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher]
+        password:
+          type: string
+        departmentId:
+          type: ["integer", "null"]
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher]
+        departmentId:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+
+    # ─── DASHBOARD ─────────────────────────────────────────────────────────────
+
+    DashboardStats:
+      type: object
+      required:
+        - totalStudents
+        - todayUploads
+        - verifiedStudents
+        - pendingStudents
+        - rejectedStudents
+        - incompleteStudents
+        - totalDocuments
+        - missingDocuments
+        - processingQueue
+        - totalDepartments
+      properties:
+        totalStudents:
+          type: integer
+        todayUploads:
+          type: integer
+        verifiedStudents:
+          type: integer
+        pendingStudents:
+          type: integer
+        rejectedStudents:
+          type: integer
+        incompleteStudents:
+          type: integer
+        totalDocuments:
+          type: integer
+        missingDocuments:
+          type: integer
+        processingQueue:
+          type: integer
+        totalDepartments:
+          type: integer
+
+    WeeklyUploadData:
+      type: object
+      required: [day, uploads, processed]
+      properties:
+        day:
+          type: string
+        uploads:
+          type: integer
+        processed:
+          type: integer
+
+    DepartmentAdmissionData:
+      type: object
+      required: [department, total, verified, pending]
+      properties:
+        department:
+          type: string
+        total:
+          type: integer
+        verified:
+          type: integer
+        pending:
+          type: integer
+
+    AdmissionTrendData:
+      type: object
+      required: [month, admissions]
+      properties:
+        month:
+          type: string
+        admissions:
+          type: integer
+
+    # ─── DEPARTMENTS ───────────────────────────────────────────────────────────
+
+    Department:
+      type: object
+      required: [id, name, code, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        studentCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    DepartmentInput:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+
+    # ─── STUDENTS ──────────────────────────────────────────────────────────────
+
+    Student:
+      type: object
+      required: [id, name, status, createdAt]
+      properties:
+        id:
+          type: integer
+        srNo:
+          type: ["integer", "null"]
+        faculty:
+          type: ["string", "null"]
+        name:
+          type: string
+        motherName:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+          enum: ["M", "F", "Other", null]
+        dateOfBirth:
+          type: ["string", "null"]
+          format: date
+        phone:
+          type: ["string", "null"]
+        parentPhone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        caste:
+          type: ["string", "null"]
+        minority:
+          type: ["boolean", "null"]
+        huOhu:
+          type: ["string", "null"]
+        msOms:
+          type: ["string", "null"]
+        abcId:
+          type: ["string", "null"]
+        workingRegular:
+          type: ["string", "null"]
+        admissionCancelled:
+          type: ["boolean", "null"]
+        cancellationReason:
+          type: ["string", "null"]
+        sscScore:
+          type: ["number", "null"]
+        hscScore:
+          type: ["number", "null"]
+        graduationScore:
+          type: ["number", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        cetAppeared:
+          type: ["boolean", "null"]
+        cetScore:
+          type: ["number", "null"]
+        registration:
+          type: ["string", "null"]
+        fc:
+          type: ["string", "null"]
+        dteLogin:
+          type: ["string", "null"]
+        dtePassword:
+          type: ["string", "null"]
+        departmentId:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [pending, verified, rejected, incomplete, archived]
+        photoUrl:
+          type: ["string", "null"]
+        documentCount:
+          type: integer
+        verifiedDocumentCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        createdByName:
+          type: ["string", "null"]
+
+    StudentProfile:
+      type: object
+      required: [student, documents, remarks, recentActivity]
+      properties:
+        student:
+          $ref: "#/components/schemas/Student"
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Document"
+        remarks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Remark"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLog"
+
+    StudentListResponse:
+      type: object
+      required: [students, total, page, limit]
+      properties:
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    StudentInput:
+      type: object
+      required: [name]
+      properties:
+        srNo:
+          type: ["integer", "null"]
+        faculty:
+          type: ["string", "null"]
+        name:
+          type: string
+        motherName:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+          format: date
+        phone:
+          type: ["string", "null"]
+        parentPhone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        caste:
+          type: ["string", "null"]
+        minority:
+          type: ["boolean", "null"]
+        huOhu:
+          type: ["string", "null"]
+        msOms:
+          type: ["string", "null"]
+        abcId:
+          type: ["string", "null"]
+        workingRegular:
+          type: ["string", "null"]
+        departmentId:
+          type: ["integer", "null"]
+
+    StudentUpdate:
+      type: object
+      properties:
+        srNo:
+          type: ["integer", "null"]
+        faculty:
+          type: ["string", "null"]
+        name:
+          type: string
+        motherName:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+          format: date
+        phone:
+          type: ["string", "null"]
+        parentPhone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        caste:
+          type: ["string", "null"]
+        minority:
+          type: ["boolean", "null"]
+        huOhu:
+          type: ["string", "null"]
+        msOms:
+          type: ["string", "null"]
+        abcId:
+          type: ["string", "null"]
+        workingRegular:
+          type: ["string", "null"]
+        admissionCancelled:
+          type: ["boolean", "null"]
+        cancellationReason:
+          type: ["string", "null"]
+        sscScore:
+          type: ["number", "null"]
+        hscScore:
+          type: ["number", "null"]
+        graduationScore:
+          type: ["number", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        cetAppeared:
+          type: ["boolean", "null"]
+        cetScore:
+          type: ["number", "null"]
+        registration:
+          type: ["string", "null"]
+        fc:
+          type: ["string", "null"]
+        dteLogin:
+          type: ["string", "null"]
+        dtePassword:
+          type: ["string", "null"]
+        departmentId:
+          type: ["integer", "null"]
+
+    ArchiveInput:
+      type: object
+      required: [archived]
+      properties:
+        archived:
+          type: boolean
+
+    StatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, verified, rejected, incomplete]
+        reason:
+          type: ["string", "null"]
+
+    Remark:
+      type: object
+      required: [id, studentId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        content:
+          type: string
+        createdByName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    RemarkInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    # ─── DOCUMENTS ─────────────────────────────────────────────────────────────
+
+    Document:
+      type: object
+      required: [id, studentId, documentType, fileName, fileUrl, status, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        documentType:
+          type: string
+        fileName:
+          type: string
+        fileUrl:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        mimeType:
+          type: string
+        fileSizeBytes:
+          type: integer
+        status:
+          type: string
+          enum: [uploaded, ocr_processing, ocr_done, ai_processing, ai_done, verified, rejected, failed]
+        ocrStatus:
+          type: ["string", "null"]
+          enum: ["pending", "processing", "done", "failed", null]
+        aiStatus:
+          type: ["string", "null"]
+          enum: ["pending", "processing", "done", "failed", null]
+        confidenceScore:
+          type: ["number", "null"]
+        isVerified:
+          type: boolean
+        verifiedByName:
+          type: ["string", "null"]
+        verifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        uploadedByName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    DocumentVerifyInput:
+      type: object
+      required: [verified]
+      properties:
+        verified:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+
+    AiExtractionResult:
+      type: object
+      required: [id, documentId, documentType, extractedData, confidenceScore]
+      properties:
+        id:
+          type: integer
+        documentId:
+          type: integer
+        documentType:
+          type: string
+        extractedData:
+          type: object
+          additionalProperties: true
+        confidenceScore:
+          type: number
+        ocrText:
+          type: ["string", "null"]
+        correctedData:
+          type: ["object", "null"]
+          additionalProperties: true
+        isCorrected:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    AiDataCorrectionInput:
+      type: object
+      required: [correctedData]
+      properties:
+        correctedData:
+          type: object
+          additionalProperties: true
+
+    # ─── UPLOADS / PROCESSING ──────────────────────────────────────────────────
+
+    UploadInput:
+      type: object
+      required: [studentId]
+      properties:
+        studentId:
+          type: integer
+        documentTypes:
+          type: array
+          items:
+            type: string
+
+    ProcessingJob:
+      type: object
+      required: [jobId, studentId, fileName, status, createdAt]
+      properties:
+        jobId:
+          type: string
+        studentId:
+          type: integer
+        documentId:
+          type: ["integer", "null"]
+        fileName:
+          type: string
+        status:
+          type: string
+          enum: [queued, ocr_processing, ai_processing, completed, failed]
+        progress:
+          type: integer
+        errorMessage:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    AiQueueStats:
+      type: object
+      required: [queued, ocrProcessing, aiProcessing, completedToday, failedToday]
+      properties:
+        queued:
+          type: integer
+        ocrProcessing:
+          type: integer
+        aiProcessing:
+          type: integer
+        completedToday:
+          type: integer
+        failedToday:
+          type: integer
+
+    # ─── ACTIVITY LOGS ─────────────────────────────────────────────────────────
+
+    ActivityLog:
+      type: object
+      required: [id, action, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: ["integer", "null"]
+        userName:
+          type: ["string", "null"]
+        studentId:
+          type: ["integer", "null"]
+        studentName:
+          type: ["string", "null"]
+        documentId:
+          type: ["integer", "null"]
+        action:
+          type: string
+        description:
+          type: ["string", "null"]
+        metadata:
+          type: ["object", "null"]
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+
+    ActivityLogListResponse:
+      type: object
+      required: [logs, total, page, limit]
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLog"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    # ─── NOTIFICATIONS ─────────────────────────────────────────────────────────
+
+    Notification:
+      type: object
+      required: [id, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [success, warning, error, info]
+        title:
+          type: string
+        message:
+          type: string
+        studentId:
+          type: ["integer", "null"]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    # ─── SEARCH ────────────────────────────────────────────────────────────────
+
+    SearchResult:
+      type: object
+      required: [id, name, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        abcId:
+          type: ["string", "null"]
+        faculty:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        status:
+          type: string
+        documentCount:
+          type: integer
+
+    # ─── EXPORT ────────────────────────────────────────────────────────────────
+
+    MissingDocumentReport:
+      type: object
+      required: [studentId, studentName, missingDocuments]
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        faculty:
+          type: ["string", "null"]
+        missingDocuments:
+          type: array
+          items:
+            type: string
+        totalRequired:
+          type: integer
+        totalUploaded:
+          type: integer
